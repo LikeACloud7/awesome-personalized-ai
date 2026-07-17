@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+.idea/
+.vscode/
+.discovery-report.md
+coverage.xml
+.coverage
+htmlcov/
