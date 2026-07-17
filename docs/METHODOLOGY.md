@@ -56,6 +56,10 @@ Status is a dated snapshot. Entries distinguish peer-reviewed publications,
 preprints, active submissions, and withdrawn submissions. A large or recent
 benchmark is not treated as mature solely because it reports many examples.
 
+The `year` field uses the archival venue year for peer-reviewed work and the
+first public release year for work without an archival publication. This keeps
+the sortable release column consistent while the full status retains the venue.
+
 ## Required metadata
 
 Every entry must include:
@@ -67,6 +71,7 @@ Every entry must include:
 - scale and primary metrics;
 - one concise caveat;
 - a first-party URL;
+- a stable arXiv identifier when one is known and the primary URL is elsewhere;
 - searchable tags.
 
 ## Evaluation principles

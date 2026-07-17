@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/LikeACloud7/awesome-personalized-ai-benchmarks/blob/main/data/schema.json",
+  "title": "Awesome Personalized AI Benchmarks catalog",
+  "description": "Schema for the canonical catalog of personalized AI evaluation resources.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "last_updated", "benchmarks"],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "last_updated": { "type": "string", "format": "date" },
+    "benchmarks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/resource" }
+    }
+  },
+  "$defs": {
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name", "year", "category", "relationship", "resource_type", "status",
+        "user_signal", "scale", "metrics", "caveat", "url", "tags"
+      ],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "year": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2100,
+          "description": "Archival venue year for peer-reviewed work; otherwise the first public release year."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "language-generation",
+            "preference-elicitation-and-alignment",
+            "user-modeling-and-personal-memory",
+            "personalized-recommendation-and-research",
+            "tool-use-and-planning",
+            "web-and-gui-agents",
+            "proactive-and-long-horizon-agents",
+            "safety-privacy-and-appropriateness",
+            "long-term-memory-foundations",
+            "adjacent-agent-evaluation"
+          ]
+        },
+        "relationship": { "type": "string", "enum": ["direct", "component", "foundation", "adjacent"] },
+        "resource_type": { "type": "string", "enum": ["benchmark", "dataset", "protocol", "hybrid", "substrate"] },
+        "status": { "type": "string", "minLength": 1 },
+        "user_signal": { "type": "string", "minLength": 1 },
+        "scale": { "type": "string", "minLength": 1 },
+        "metrics": { "type": "string", "minLength": 1 },
+        "caveat": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri", "pattern": "^https://" },
+        "arxiv_id": {
+          "type": "string",
+          "pattern": "^[0-9]{4}\\.[0-9]{4,5}$",
+          "description": "Optional stable arXiv identifier retained when the primary URL points to archival proceedings."
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9-]*$" }
+        }
+      }
+    }
+  }
+}
