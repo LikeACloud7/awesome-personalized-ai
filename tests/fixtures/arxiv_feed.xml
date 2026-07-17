@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Fixture feed</title>
+  <entry>
+    <id>https://arxiv.org/abs/2607.01234v1</id>
+    <updated>2026-07-11T12:00:00Z</updated>
+    <published>2026-07-11T12:00:00Z</published>
+    <title>A Fresh Benchmark for Personalized Language Model Agents</title>
+    <summary>We introduce a benchmark and dataset for evaluating personalized agents that infer user preferences and user profiles.</summary>
+    <author><name>Ada Researcher</name></author>
+    <author><name>Lin Scholar</name></author>
+    <category term="cs.CL" />
+    <category term="cs.AI" />
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2607.05678v1</id>
+    <updated>2026-07-12T09:00:00Z</updated>
+    <published>2026-07-12T09:00:00Z</published>
+    <title>Generic Robot Navigation</title>
+    <summary>We evaluate a navigation controller in a warehouse.</summary>
+    <author><name>Grace Roboticist</name></author>
+    <category term="cs.RO" />
+  </entry>
+</feed>

@@ -1,0 +1,120 @@
+name: Discover benchmark candidates
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      lookback_days:
+        description: Number of UTC days to scan
+        required: true
+        default: "14"
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: benchmark-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || '14' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate catalog before discovery
+        run: python scripts/validate_catalog.py
+
+      - name: Search arXiv
+        run: |
+          python scripts/discover_arxiv.py \
+            --lookback-days "$LOOKBACK_DAYS" \
+            --max-results 100 \
+            --output .discovery-report.md
+
+      - name: Create or update the discovery tracker
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- personalized-ai-benchmark-discovery-tracker -->';
+            const title = '[Tracker] Weekly benchmark discovery candidates';
+            const report = fs.readFileSync('.discovery-report.md', 'utf8');
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+
+            try {
+              await github.rest.issues.getLabel({ owner, repo, name: 'automated-discovery' });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              await github.rest.issues.createLabel({
+                owner,
+                repo,
+                name: 'automated-discovery',
+                color: '6f42c1',
+                description: 'Candidate papers found by the weekly arXiv scan'
+              });
+            }
+
+            const openIssues = await github.paginate(github.rest.issues.listForRepo, {
+              owner,
+              repo,
+              state: 'open',
+              labels: 'automated-discovery',
+              per_page: 100
+            });
+            let tracker = openIssues.find(issue => !issue.pull_request && issue.body?.includes(marker));
+
+            const trackerIntro = [
+              marker,
+              'This issue is the human-review queue for papers found by the weekly arXiv scan.',
+              '',
+              '- Discovery does **not** modify `data/benchmarks.json` or open an automatic merge.',
+              '- Check scope, publication status, benchmark availability, and the primary source.',
+              '- Add accepted candidates through a normal pull request and close rejected checkboxes with a brief reason.'
+            ].join('\n');
+
+            if (!tracker) {
+              const created = await github.rest.issues.create({
+                owner,
+                repo,
+                title,
+                body: trackerIntro,
+                labels: ['automated-discovery']
+              });
+              tracker = created.data;
+            }
+
+            const comment = await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: tracker.number,
+              body: report
+            });
+            await github.rest.issues.update({
+              owner,
+              repo,
+              issue_number: tracker.number,
+              title,
+              body: `${trackerIntro}\n\nLatest successful scan: ${comment.data.html_url}`
+            });
+            core.notice(`Discovery report posted to ${comment.data.html_url}`);
+
+      - name: Add report to the workflow summary
+        if: always()
+        run: |
+          if [ -f .discovery-report.md ]; then
+            cat .discovery-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
