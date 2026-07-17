@@ -95,10 +95,25 @@ regression, privacy leakage, latency, and cost.
 
 ## Update policy
 
-The scheduled discovery workflow produces candidate issues; it does not insert
-unreviewed papers into the catalog. A human reviewer must verify scope, status,
-metadata, and the primary source before merging an entry. Changes to an existing
-paper should preserve its identity and update the status or metadata in place.
+The scheduled discovery workflow scans the latest 14 UTC days and inspects at
+most 100 arXiv records. Maintainers may also trigger a paginated historical
+backfill from an explicit start date, with configurable total-result and
+per-page limits. The start date defines the discovery window; it does not make
+the search exhaustive, because query terms, keyword scoring, and the configured
+result cap still bound coverage.
+
+Scheduled and historical scans append candidates to the same human-review
+tracker; neither path inserts unreviewed papers into the catalog. A human
+reviewer must verify scope, status, metadata, and the primary source before
+merging an entry. Changes to an existing paper should preserve its identity and
+update the status or metadata in place. Backfill contributions should state the
+date boundary and retrieval cap so that the search can be reproduced or
+extended later.
+
+Automated discovery uses the [arXiv API](https://info.arxiv.org/help/api/index.html).
+We thank arXiv for use of its open-access interoperability. arXiv provides the
+discovery interface and does not endorse this catalog, its classifications, or
+the papers selected for inclusion.
 
 The project does not claim that the catalog is permanently exhaustive. The
 snapshot date, automated candidate discovery, and contribution process make any

@@ -6,9 +6,24 @@ on:
   workflow_dispatch:
     inputs:
       lookback_days:
-        description: Number of UTC days to scan
+        description: Number of recent UTC days to scan when start_date is empty
         required: true
         default: "14"
+        type: string
+      start_date:
+        description: Optional historical scan start date (YYYY-MM-DD); overrides lookback_days
+        required: false
+        default: ""
+        type: string
+      max_results:
+        description: Maximum number of arXiv records to inspect across all pages
+        required: true
+        default: "100"
+        type: string
+      page_size:
+        description: Number of arXiv records requested per API page
+        required: true
+        default: "100"
         type: string
 
 permissions:
@@ -25,6 +40,9 @@ jobs:
     timeout-minutes: 10
     env:
       LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || '14' }}
+      START_DATE: ${{ github.event.inputs.start_date || '' }}
+      MAX_RESULTS: ${{ github.event.inputs.max_results || '100' }}
+      PAGE_SIZE: ${{ github.event.inputs.page_size || '100' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -38,11 +56,30 @@ jobs:
         run: python scripts/validate_catalog.py
 
       - name: Search arXiv
+        shell: bash
         run: |
-          python scripts/discover_arxiv.py \
-            --lookback-days "$LOOKBACK_DAYS" \
-            --max-results 100 \
+          args=(
+            --max-results "$MAX_RESULTS"
+            --page-size "$PAGE_SIZE"
             --output .discovery-report.md
+          )
+
+          if [[ -n "$START_DATE" ]]; then
+            args+=(--start-date "$START_DATE")
+          else
+            args+=(--lookback-days "$LOOKBACK_DAYS")
+          fi
+
+          python scripts/discover_arxiv.py "${args[@]}"
+
+      - name: Preserve the full discovery report
+        if: ${{ always() && hashFiles('.discovery-report.md') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-discovery-report
+          path: .discovery-report.md
+          include-hidden-files: true
+          retention-days: 30
 
       - name: Create or update the discovery tracker
         uses: actions/github-script@v7
@@ -50,10 +87,32 @@ jobs:
           script: |
             const fs = require('fs');
             const marker = '<!-- personalized-ai-benchmark-discovery-tracker -->';
-            const title = '[Tracker] Weekly benchmark discovery candidates';
+            const title = '[Tracker] Benchmark discovery candidates';
             const report = fs.readFileSync('.discovery-report.md', 'utf8');
             const owner = context.repo.owner;
             const repo = context.repo.repo;
+            const candidateCount = Number(report.match(/^Candidates: \*\*(\d+)\*\*/m)?.[1] || 0);
+
+            if (candidateCount === 0) {
+              core.notice('No new candidates passed the discovery filter; no tracker comment was posted.');
+              return;
+            }
+
+            function chunkMarkdown(markdown, limit = 55000) {
+              const sections = markdown.split(/(?=\n- \[ \] \*\*)/g);
+              const chunks = [];
+              let current = '';
+              for (const section of sections) {
+                if (current && current.length + section.length > limit) {
+                  chunks.push(current);
+                  current = section;
+                } else {
+                  current += section;
+                }
+              }
+              if (current) chunks.push(current);
+              return chunks;
+            }
 
             try {
               await github.rest.issues.getLabel({ owner, repo, name: 'automated-discovery' });
@@ -64,7 +123,7 @@ jobs:
                 repo,
                 name: 'automated-discovery',
                 color: '6f42c1',
-                description: 'Candidate papers found by the weekly arXiv scan'
+                description: 'Candidate papers found by scheduled or historical arXiv scans'
               });
             }
 
@@ -79,7 +138,7 @@ jobs:
 
             const trackerIntro = [
               marker,
-              'This issue is the human-review queue for papers found by the weekly arXiv scan.',
+              'This issue is the human-review queue for papers found by scheduled and manually triggered historical arXiv scans.',
               '',
               '- Discovery does **not** modify `data/benchmarks.json` or open an automatic merge.',
               '- Check scope, publication status, benchmark availability, and the primary source.',
@@ -97,24 +156,32 @@ jobs:
               tracker = created.data;
             }
 
-            const comment = await github.rest.issues.createComment({
-              owner,
-              repo,
-              issue_number: tracker.number,
-              body: report
-            });
+            const chunks = chunkMarkdown(report);
+            const commentUrls = [];
+            for (let index = 0; index < chunks.length; index += 1) {
+              const part = chunks.length > 1
+                ? `**Report part ${index + 1} of ${chunks.length}**\n\n${chunks[index]}`
+                : chunks[index];
+              const comment = await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: tracker.number,
+                body: part
+              });
+              commentUrls.push(comment.data.html_url);
+            }
             await github.rest.issues.update({
               owner,
               repo,
               issue_number: tracker.number,
               title,
-              body: `${trackerIntro}\n\nLatest successful scan: ${comment.data.html_url}`
+              body: `${trackerIntro}\n\nLatest successful scan: ${commentUrls[0]}`
             });
-            core.notice(`Discovery report posted to ${comment.data.html_url}`);
+            core.notice(`Discovery report posted in ${chunks.length} tracker comment(s), starting at ${commentUrls[0]}`);
 
       - name: Add report to the workflow summary
         if: always()
         run: |
           if [ -f .discovery-report.md ]; then
-            cat .discovery-report.md >> "$GITHUB_STEP_SUMMARY"
+            sed -n '1,500p' .discovery-report.md >> "$GITHUB_STEP_SUMMARY"
           fi

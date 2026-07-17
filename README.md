@@ -10,7 +10,7 @@ Preference discovery · Long-term memory · Personalized generation · Tool use 
 
 [![Awesome](https://awesome.re/badge-flat2.svg)](https://awesome.re)
 [![Catalog validation](https://github.com/LikeACloud7/awesome-personalized-ai-benchmarks/actions/workflows/validate-catalog.yml/badge.svg)](https://github.com/LikeACloud7/awesome-personalized-ai-benchmarks/actions/workflows/validate-catalog.yml)
-[![Weekly discovery](https://github.com/LikeACloud7/awesome-personalized-ai-benchmarks/actions/workflows/weekly-discovery.yml/badge.svg)](https://github.com/LikeACloud7/awesome-personalized-ai-benchmarks/actions/workflows/weekly-discovery.yml)
+[![Benchmark discovery](https://github.com/LikeACloud7/awesome-personalized-ai-benchmarks/actions/workflows/weekly-discovery.yml/badge.svg)](https://github.com/LikeACloud7/awesome-personalized-ai-benchmarks/actions/workflows/weekly-discovery.yml)
 [![Last commit](https://img.shields.io/github/last-commit/LikeACloud7/awesome-personalized-ai-benchmarks?style=flat-square&label=updated)](https://github.com/LikeACloud7/awesome-personalized-ai-benchmarks/commits/main)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](#-contributing)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
@@ -399,7 +399,7 @@ labels, controls, and the update policy.
 
 ```mermaid
 flowchart LR
-    A["Weekly arXiv discovery"] --> B["Deduplicate against catalog"]
+    A["Scheduled + historical arXiv scans"] --> B["Deduplicate against catalog"]
     B --> C["Candidate tracking issue"]
     C --> D["Human primary-source review"]
     D --> E["Update structured catalog"]
@@ -407,9 +407,17 @@ flowchart LR
     F --> G["Schema + consistency CI"]
 ```
 
-**Living repository.** Automation surfaces candidates; it never silently adds
-unverified papers. Every inclusion, classification, and venue status is reviewed
-against a primary source.
+**Living repository.** The scheduled scan checks the latest 14 days and inspects
+up to 100 arXiv records. Maintainers can also run a paginated historical backfill
+from a chosen start date through the
+[discovery workflow](https://github.com/LikeACloud7/awesome-personalized-ai-benchmarks/actions/workflows/weekly-discovery.yml).
+Both paths only surface candidates: they never silently add unverified papers.
+Every inclusion, classification, and venue status is reviewed against a primary
+source.
+
+Automated discovery uses the [arXiv API](https://info.arxiv.org/help/api/index.html).
+We thank arXiv for use of its open-access interoperability; arXiv does not endorse
+this catalog or its classifications.
 
 ## 🤝 Contributing
 
