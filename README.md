@@ -43,7 +43,7 @@ personalization lifecycle.
 > assistant” branding alone do not qualify.
 
 <!-- STATS:START -->
-> **Snapshot: 2026-07-17.** This curated census tracks **103 named evaluation assets**: **83 direct or component-level personalization resources**, **9 foundation benchmarks**, and **11 adjacent controls**. Counts refer to evaluation assets—not necessarily unique papers or independent datasets.
+> **Snapshot: 2026-07-17.** This curated census tracks **104 named evaluation assets**: **84 direct or component-level personalization resources**, **9 foundation benchmarks**, and **11 adjacent controls**. Counts refer to evaluation assets—not necessarily unique papers or independent datasets.
 <!-- STATS:END -->
 
 ## 🧭 How to read the map
@@ -168,7 +168,7 @@ cross-cutting search across surfaces and capabilities.
 |---|---:|
 | [💬 Language Generation & Dialogue](#language-generation) | 11 |
 | [🎯 Preference Discovery, Feedback & Alignment](#preference-elicitation-and-alignment) | 16 |
-| [🧠 User Modeling & Personal Memory](#user-modeling-and-personal-memory) | 14 |
+| [🧠 User Modeling & Personal Memory](#user-modeling-and-personal-memory) | 15 |
 | [🛠️ Tool Use & Planning](#tool-use-and-planning) | 8 |
 | [🖥️ Web, Mobile & GUI Agents](#web-and-gui-agents) | 9 |
 | [⏳ Proactive & Long-Horizon Agents](#proactive-and-long-horizon-agents) | 8 |
@@ -223,7 +223,7 @@ Preference inference, elicitation, personalized ranking, and pluralistic alignme
 | [**PersonaFeedback**](https://arxiv.org/abs/2506.12915)<br><sub>pairwise-preference · persona · human-annotations · response-selection</sub> | **2025**<br><sub>🚧 preprint / ICLR submission</sub> | 🔵 **Component**<br><sub>dataset</sub> | Explicit personas used to choose a better response<br><sub>8,298 human-annotated response pairs at easy, medium, and hard difficulty</sub> | Pairwise accuracy<br><sub>⚠ Cleanly isolates persona application but excludes persona inference.</sub> |
 
 <a id="user-modeling-and-personal-memory"></a>
-### 🧠 User Modeling & Personal Memory <sub>(14)</sub>
+### 🧠 User Modeling & Personal Memory <sub>(15)</sub>
 
 Profiles, preference evolution, personal RAG, and memory lifecycle components.
 
@@ -234,6 +234,7 @@ Profiles, preference evolution, personal RAG, and memory lifecycle components.
 | [**ES-MemEval**](https://doi.org/10.1145/3774904.3792143)<br><sub>emotional-support · personal-memory · longitudinal · question-answering</sub> | **2026**<br><sub>✅ peer-reviewed (WWW 2026)</sub> | 🟢 **Direct**<br><sub>benchmark</sub> | Long-term emotional-support interaction histories<br><sub>18 users, 401 sessions, and 1,209 QA pairs</sub> | QA, retrieval, summarization, and personalized-support quality<br><sub>⚠ Domain-specific, small, and dependent on GPT-4o-derived evaluation.</sub> |
 | [**EYT-Bench**](https://arxiv.org/abs/2607.10428)<br><sub>online-adaptation · traits · intent · emotion</sub> | **2026**<br><sub>🧪 preprint</sub> | 🟢 **Direct**<br><sub>benchmark</sub> | Traits, intents, and emotions that emerge during dialogue<br><sub>Emergent user-trait trajectories</sub> | Trait, intent, and emotion adaptation<br><sub>⚠ Focuses on online adaptation but is a very recent resource with limited maturity evidence.</sub> |
 | [**HorizonBench**](https://arxiv.org/abs/2604.17283)<br><sub>preference-drift · longitudinal · stale-memory · long-context</sub> | **2026**<br><sub>🧪 preprint</sub> | 🟢 **Direct**<br><sub>benchmark</sub> | Six months of evolving preference history<br><sub>360 users, 4,245 multiple-choice questions, and 163K average context tokens</sub> | Current-preference accuracy and stale-preference error<br><sub>⚠ Strong longitudinal diagnosis but synthetic, multiple-choice, and expensive to run.</sub> |
+| [**LUCid**](https://arxiv.org/abs/2604.26996)<br><sub>lifelong-personalization · situational-relevance · latent-user-context · long-context</sub> | **2026**<br><sub>🚧 preprint / under review</sub> | 🟢 **Direct**<br><sub>benchmark</sub> | Latent user attributes embedded in semantically distant interaction histories<br><sub>1,936 queries across 30-, 50-, 200-, and 500-session variants, up to approximately 620K tokens</sub> | Proximity Advantage, nDCG, Recall@k, and LLM-judged response accuracy<br><sub>⚠ All user attributes are synthetic, and the histories are deliberately constructed from public conversational logs and existing benchmarks.</sub> |
 | [**PersonalAgent / ALOE-Unseen**](https://aclanthology.org/2026.findings-acl.159/)<br><sub>lifelong-agent · cross-session · profile-maintenance · adaptation</sub> | **2026**<br><sub>✅ peer-reviewed (Findings of ACL 2026)</sub> | 🟢 **Direct**<br><sub>hybrid</sub> | Lifelong profiles accumulated across sessions<br><sub>ALOE-Unseen benchmark</sub> | Cross-session consistency and adaptation<br><sub>⚠ Evaluates long-lived profile maintenance, but the framework and benchmark are tightly coupled.</sub> |
 | [**PersonaMem-v2**](https://arxiv.org/abs/2512.06688)<br><sub>implicit-preferences · dynamic-preferences · forgetting · sensitive-data</sub> | **2026**<br><sub>🧪 preprint</sub> | 🟢 **Direct**<br><sub>benchmark</sub> | Implicit, dynamic, sensitive, and counter-stereotypical preferences<br><sub>1,000 users, more than 20K preferences, more than 300 scenarios, and 32K/128K contexts</sub> | Multiple-choice accuracy and open-ended LLM judging<br><sub>⚠ Covers ownership and forgetting requests broadly, but all users are synthetic.</sub> |
 | [**SocialPersona**](https://arxiv.org/abs/2606.26654)<br><sub>multimodal · social-media · real-users · preference-tags</sub> | **2026**<br><sub>🧪 preprint</sub> | 🟢 **Direct**<br><sub>hybrid</sub> | Real multimodal social traces with verified preference labels<br><sub>171 users, 2,597 verified tags, and 7 domains</sub> | Profile construction and personalized-response quality<br><sub>⚠ Separates recent interests from stable preferences, but has a modest number of users.</sub> |
