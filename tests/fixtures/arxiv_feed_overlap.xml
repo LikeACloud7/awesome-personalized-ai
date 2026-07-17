@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">
+  <title>Fixture overlapping page</title>
+  <opensearch:totalResults>4</opensearch:totalResults>
+  <opensearch:startIndex>2</opensearch:startIndex>
+  <opensearch:itemsPerPage>2</opensearch:itemsPerPage>
+  <entry>
+    <id>https://arxiv.org/abs/2607.10002v1</id>
+    <updated>2026-07-10T09:00:00Z</updated>
+    <published>2026-07-10T09:00:00Z</published>
+    <title>Evaluating Personalized Assistants Across User Profiles</title>
+    <summary>This evaluation benchmark measures how language model assistants adapt to individual user profiles.</summary>
+    <author><name>Lin Scholar</name></author>
+    <category term="cs.AI" />
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2604.26996v1</id>
+    <updated>2026-04-29T01:21:56Z</updated>
+    <published>2026-04-29T01:21:56Z</published>
+    <title>LUCid: Redefining Relevance For Lifelong Personalization</title>
+    <summary>We introduce LUCid, a benchmark designed to measure situational user-centric relevance in personalization. It enables systematic evaluation of whether models surface situationally relevant user information from previous interactions.</summary>
+    <author><name>Chimaobi Okite</name></author>
+    <category term="cs.IR" />
+  </entry>
+</feed>

@@ -12,18 +12,21 @@ import argparse
 import json
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Iterable
+from typing import Callable, Iterable
 
 
 ARXIV_API = "https://export.arxiv.org/api/query"
 ATOM = "{http://www.w3.org/2005/Atom}"
+OPENSEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
 ARXIV_ID_RE = re.compile(r"(?:arxiv\.org/(?:abs|pdf)/|arXiv:\s*)(\d{4}\.\d{4,5})(?:v\d+)?", re.I)
+REQUEST_DELAY_SECONDS = 3.0
 
 PERSONALIZATION_SIGNALS: dict[str, int] = {
     "personalized": 5,
@@ -87,6 +90,22 @@ class Candidate:
     signals: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class FeedPage:
+    papers: tuple[Paper, ...]
+    total_results: int | None
+    raw_entry_count: int
+
+
+@dataclass(frozen=True)
+class ScanResult:
+    papers: tuple[Paper, ...]
+    scanned_results: int
+    total_results: int | None
+    pages: int
+    truncated: bool
+
+
 def normalize_title(title: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", title.casefold()).strip()
 
@@ -101,10 +120,11 @@ def parse_datetime(value: str) -> datetime:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
-def parse_feed(xml_data: bytes) -> list[Paper]:
+def parse_feed_page(xml_data: bytes) -> FeedPage:
     root = ET.fromstring(xml_data)
     papers: list[Paper] = []
-    for entry in root.findall(f"{ATOM}entry"):
+    entries = root.findall(f"{ATOM}entry")
+    for entry in entries:
         id_text = entry.findtext(f"{ATOM}id", default="")
         arxiv_id = extract_arxiv_id(id_text)
         if not arxiv_id:
@@ -132,14 +152,26 @@ def parse_feed(xml_data: bytes) -> list[Paper]:
                 categories=categories,
             )
         )
-    return papers
+    total_text = root.findtext(f"{OPENSEARCH}totalResults")
+    total_results = int(total_text) if total_text and total_text.strip().isdigit() else None
+    return FeedPage(
+        papers=tuple(papers),
+        total_results=total_results,
+        raw_entry_count=len(entries),
+    )
 
 
-def fetch_feed(query: str, max_results: int, timeout: int = 30) -> bytes:
+def parse_feed(xml_data: bytes) -> list[Paper]:
+    """Parse papers from one Atom page (backwards-compatible helper)."""
+
+    return list(parse_feed_page(xml_data).papers)
+
+
+def fetch_feed(query: str, start: int, max_results: int, timeout: int = 30) -> bytes:
     parameters = urllib.parse.urlencode(
         {
             "search_query": query,
-            "start": 0,
+            "start": start,
             "max_results": max_results,
             "sortBy": "submittedDate",
             "sortOrder": "descending",
@@ -156,6 +188,73 @@ def fetch_feed(query: str, max_results: int, timeout: int = 30) -> bytes:
     )
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.read()
+
+
+def build_date_bounded_query(query: str, cutoff: datetime, generated_at: datetime) -> str:
+    """Add an inclusive UTC submitted-date range to an arXiv query."""
+
+    if cutoff > generated_at:
+        raise ValueError("cutoff must not be later than generated_at")
+    start = cutoff.astimezone(timezone.utc).strftime("%Y%m%d0000")
+    end = generated_at.astimezone(timezone.utc).strftime("%Y%m%d2359")
+    return f"({query}) AND submittedDate:[{start} TO {end}]"
+
+
+def fetch_papers(
+    query: str,
+    cutoff: datetime,
+    max_results: int,
+    page_size: int,
+    fetcher: Callable[[str, int, int], bytes] = fetch_feed,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> ScanResult:
+    """Fetch a date-bounded arXiv query across pages without silent truncation."""
+
+    if max_results < 1:
+        raise ValueError("max_results must be positive")
+    if not 1 <= page_size <= 2000:
+        raise ValueError("page_size must be between 1 and 2000")
+
+    papers_by_id: dict[str, Paper] = {}
+    scanned_results = 0
+    total_results: int | None = None
+    pages = 0
+    truncated = False
+    start = 0
+
+    while scanned_results < max_results:
+        if pages:
+            sleep_fn(REQUEST_DELAY_SECONDS)
+        requested = min(page_size, max_results - scanned_results)
+        page = parse_feed_page(fetcher(query, start, requested))
+        pages += 1
+        if page.total_results is not None:
+            total_results = page.total_results
+
+        for paper in page.papers:
+            if paper.published >= cutoff:
+                papers_by_id.setdefault(paper.arxiv_id, paper)
+
+        raw_count = page.raw_entry_count
+        scanned_results += raw_count
+        start += raw_count
+        reached_cutoff = any(paper.published < cutoff for paper in page.papers)
+        exhausted_page = raw_count == 0 or raw_count < requested
+        exhausted_total = total_results is not None and start >= total_results
+
+        if reached_cutoff or exhausted_page or exhausted_total:
+            break
+        if scanned_results >= max_results:
+            truncated = total_results is None or start < total_results
+            break
+
+    return ScanResult(
+        papers=tuple(papers_by_id.values()),
+        scanned_results=scanned_results,
+        total_results=total_results,
+        pages=pages,
+        truncated=truncated,
+    )
 
 
 def load_known(catalog_path: Path) -> tuple[set[str], set[str]]:
@@ -239,19 +338,47 @@ def render_markdown(
     generated_at: datetime,
     cutoff: datetime,
     query: str,
+    scan_result: ScanResult | None = None,
 ) -> str:
     lines = [
         "<!-- personalized-ai-benchmark-discovery-report -->",
-        "## Weekly arXiv discovery report",
+        "## arXiv benchmark discovery report",
         "",
         f"Generated: **{generated_at.date().isoformat()} UTC**  ",
-        f"Window: **{cutoff.date().isoformat()} to {generated_at.date().isoformat()}**  ",
+        f"Window: **{cutoff.date().isoformat()} to {generated_at.date().isoformat()} UTC (inclusive)**  ",
         f"Candidates: **{len(candidates)}**",
-        "",
-        "> Automated discovery is only a recall aid. Every paper must be manually checked against",
-        "> the inclusion criteria and primary source before it is added to the catalog.",
-        "",
     ]
+    if scan_result is not None:
+        total = "unknown" if scan_result.total_results is None else str(scan_result.total_results)
+        coverage = (
+            "truncated — increase `--max-results` or narrow the date window"
+            if scan_result.truncated
+            else "complete for the returned API result set"
+        )
+        lines.extend(
+            [
+                f"Scanned: **{scan_result.scanned_results} / {total} matching records**  ",
+                f"Pages: **{scan_result.pages}**  ",
+                f"Coverage: **{coverage}**",
+            ]
+        )
+    lines.extend(
+        [
+            "",
+            "> Automated discovery is only a recall aid. Every paper must be manually checked against",
+            "> the inclusion criteria and primary source before it is added to the catalog.",
+            "",
+        ]
+    )
+    if scan_result is not None:
+        if scan_result.truncated:
+            lines.extend(
+                [
+                    "> [!WARNING]",
+                    "> This scan hit its retrieval cap and is incomplete. Its results must not be treated as a finished backfill.",
+                    "",
+                ]
+            )
     if not candidates:
         lines.extend(["No new candidates passed the keyword filter in this window.", ""])
     else:
@@ -292,8 +419,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--catalog", type=Path, default=Path("data/benchmarks.json"))
     parser.add_argument("--feed-file", type=Path, help="read an Atom feed instead of calling arXiv")
     parser.add_argument("--output", type=Path, help="write Markdown here instead of stdout")
-    parser.add_argument("--lookback-days", type=int, default=14)
+    window = parser.add_mutually_exclusive_group()
+    window.add_argument("--lookback-days", type=int)
+    window.add_argument("--start-date", type=date.fromisoformat, help="inclusive UTC historical boundary")
     parser.add_argument("--max-results", type=int, default=100)
+    parser.add_argument("--page-size", type=int, default=100)
     parser.add_argument("--minimum-score", type=int, default=8)
     parser.add_argument("--query", default=DEFAULT_QUERY)
     parser.add_argument("--today", type=date.fromisoformat, help="UTC date override for reproducible tests")
@@ -302,36 +432,81 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    if args.lookback_days < 1 or args.max_results < 1 or args.minimum_score < 1:
-        print("lookback-days, max-results, and minimum-score must be positive", file=sys.stderr)
+    lookback_days = args.lookback_days if args.lookback_days is not None else 14
+    if (
+        lookback_days < 1
+        or not 1 <= args.max_results <= 30000
+        or not 1 <= args.page_size <= 2000
+        or args.minimum_score < 1
+    ):
+        print(
+            "lookback-days and minimum-score must be positive; "
+            "max-results must be 1..30000 and page-size must be 1..2000",
+            file=sys.stderr,
+        )
         return 2
     generated_at = datetime.combine(
         args.today or datetime.now(timezone.utc).date(),
         datetime.min.time(),
         tzinfo=timezone.utc,
     )
-    cutoff = generated_at - timedelta(days=args.lookback_days)
+    if args.start_date and args.start_date > generated_at.date():
+        print("start-date must not be later than today", file=sys.stderr)
+        return 2
+    cutoff = (
+        datetime.combine(args.start_date, datetime.min.time(), tzinfo=timezone.utc)
+        if args.start_date
+        else generated_at - timedelta(days=lookback_days)
+    )
+    bounded_query = build_date_bounded_query(args.query, cutoff, generated_at)
     try:
         known_ids, known_names = load_known(args.catalog)
-        xml_data = args.feed_file.read_bytes() if args.feed_file else fetch_feed(args.query, args.max_results)
-        papers = parse_feed(xml_data)
+        if args.feed_file:
+            page = parse_feed_page(args.feed_file.read_bytes())
+            scan_result = ScanResult(
+                papers=page.papers,
+                scanned_results=page.raw_entry_count,
+                total_results=page.total_results,
+                pages=1,
+                truncated=False,
+            )
+        else:
+            scan_result = fetch_papers(
+                bounded_query,
+                cutoff=cutoff,
+                max_results=args.max_results,
+                page_size=args.page_size,
+            )
     except (OSError, ValueError, KeyError, json.JSONDecodeError, ET.ParseError) as exc:
         print(f"Discovery failed: {exc}", file=sys.stderr)
         return 2
 
-    candidates = discover_candidates(
-        papers,
+    all_candidates = discover_candidates(
+        scan_result.papers,
         known_ids=known_ids,
         known_names=known_names,
         cutoff=cutoff,
         minimum_score=args.minimum_score,
     )
-    report = render_markdown(candidates, generated_at, cutoff, args.query)
+    report = render_markdown(
+        all_candidates,
+        generated_at,
+        cutoff,
+        bounded_query,
+        scan_result=scan_result,
+    )
     if args.output:
         args.output.write_text(report, encoding="utf-8")
-        print(f"Wrote {len(candidates)} candidate(s) to {args.output}.")
+        print(f"Wrote {len(all_candidates)} candidate(s) to {args.output}.")
     else:
         print(report)
+    if scan_result.truncated:
+        print(
+            "Discovery stopped at max-results before the API result set was exhausted; "
+            "increase the cap or narrow the date window.",
+            file=sys.stderr,
+        )
+        return 3
     return 0
 
 
