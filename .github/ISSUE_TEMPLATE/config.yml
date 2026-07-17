@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Inclusion and category guide
+    url: https://github.com/LikeACloud7/awesome-personalized-ai-benchmarks/blob/main/CONTRIBUTING.md
+    about: Read the scope and taxonomy before proposing a resource.

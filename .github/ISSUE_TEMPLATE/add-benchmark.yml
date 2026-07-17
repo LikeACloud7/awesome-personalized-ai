@@ -1,0 +1,117 @@
+name: Add a benchmark
+description: Propose a personalized AI evaluation resource for the catalog
+title: "[Benchmark]: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping maintain the catalog. Please use the primary paper or official project page and explain what makes the evaluation genuinely personalized.
+
+  - type: input
+    id: name
+    attributes:
+      label: Benchmark name
+      placeholder: PrefEval
+    validations:
+      required: true
+
+  - type: input
+    id: primary-url
+    attributes:
+      label: Primary source
+      description: Paper, proceedings page, or official project URL
+      placeholder: https://...
+    validations:
+      required: true
+
+  - type: input
+    id: year-status
+    attributes:
+      label: Year and publication status
+      placeholder: 2026 — peer-reviewed, preprint, under review, or withdrawn
+    validations:
+      required: true
+
+  - type: input
+    id: arxiv-id
+    attributes:
+      label: arXiv ID
+      description: Optional numeric identifier, retained even when the primary source is archival proceedings
+      placeholder: "2607.01234"
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Primary category
+      options:
+        - language-generation
+        - preference-elicitation-and-alignment
+        - user-modeling-and-personal-memory
+        - personalized-recommendation-and-research
+        - tool-use-and-planning
+        - web-and-gui-agents
+        - proactive-and-long-horizon-agents
+        - safety-privacy-and-appropriateness
+        - long-term-memory-foundations
+        - adjacent-agent-evaluation
+    validations:
+      required: true
+
+  - type: dropdown
+    id: relationship
+    attributes:
+      label: Relationship to personalization
+      options:
+        - direct
+        - component
+        - foundation
+        - adjacent
+    validations:
+      required: true
+
+  - type: dropdown
+    id: resource-type
+    attributes:
+      label: Resource type
+      options:
+        - benchmark
+        - dataset
+        - protocol
+        - hybrid
+        - substrate
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evaluation evidence
+      description: Summarize user signal, scale, metrics, and the most important caveat.
+      placeholder: |
+        User signal:
+        Scale:
+        Metrics:
+        Caveat:
+    validations:
+      required: true
+
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why it belongs
+      description: Explain which outputs or actions should differ across users. For a foundation or adjacent resource, explain the dependency it measures.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Submission checks
+      options:
+        - label: I searched the catalog and open issues for duplicates.
+          required: true
+        - label: I used a primary source and did not infer unavailable numbers.
+          required: true
+        - label: I distinguished a personalized benchmark from a generically named personal assistant benchmark.
+          required: true
