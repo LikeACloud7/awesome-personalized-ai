@@ -1,71 +1,174 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/LikeACloud7/awesome-personalized-ai-benchmarks/blob/main/data/schema.json",
-  "title": "Awesome Personalized AI Benchmarks catalog",
-  "description": "Schema for the canonical catalog of personalized AI evaluation resources.",
+  "title": "Awesome Personalized AI catalog",
+  "description": "Schema for the canonical catalog of personalized AI papers: evaluation resources (benchmarks, datasets, protocols, hybrids, substrates), methods, surveys, position papers, and analyses.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "last_updated", "benchmarks"],
+  "required": ["schema_version", "last_updated", "papers"],
   "properties": {
     "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "last_updated": { "type": "string", "format": "date" },
-    "benchmarks": {
+    "papers": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "#/$defs/resource" }
+      "items": { "$ref": "#/$defs/paper" }
     }
   },
   "$defs": {
-    "resource": {
+    "paper": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "name", "year", "category", "relationship", "resource_type", "status",
-        "user_signal", "scale", "metrics", "caveat", "url", "tags"
+        "name", "year", "kind", "category", "relationship", "status",
+        "modality", "horizon", "domain", "caveat", "url", "tags"
       ],
       "properties": {
-        "name": { "type": "string", "minLength": 1 },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Short handle (e.g. LaMP, OPPU, PersonalLLM Survey). Unique, case-insensitive."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Full paper title. Recommended for method, survey, position, and analysis. Unique, case-insensitive."
+        },
         "year": {
           "type": "integer",
           "minimum": 1900,
           "maximum": 2100,
-          "description": "Archival venue year for peer-reviewed work; otherwise the first public release year."
+          "description": "Archival venue year for peer-reviewed work; otherwise the first public year."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "benchmark", "dataset", "protocol", "hybrid", "substrate",
+            "method", "survey", "position", "analysis"
+          ]
         },
         "category": {
           "type": "string",
           "enum": [
-            "language-generation",
             "preference-elicitation-and-alignment",
-            "user-modeling-and-personal-memory",
-            "personalized-recommendation-and-research",
-            "tool-use-and-planning",
-            "web-and-gui-agents",
+            "user-modeling-and-simulation",
+            "long-term-memory-and-lifelong-personalization",
+            "personalized-generation-and-dialogue",
+            "personalized-tool-use-and-planning",
+            "personalized-web-gui-and-embodied-agents",
             "proactive-and-long-horizon-agents",
-            "safety-privacy-and-appropriateness",
-            "long-term-memory-foundations",
-            "adjacent-agent-evaluation"
+            "multimodal-personalization",
+            "recommendation-search-and-decision-support",
+            "safety-privacy-and-appropriateness"
           ]
         },
         "relationship": { "type": "string", "enum": ["direct", "component", "foundation", "adjacent"] },
-        "resource_type": { "type": "string", "enum": ["benchmark", "dataset", "protocol", "hybrid", "substrate"] },
-        "status": { "type": "string", "minLength": 1 },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Publication snapshot, e.g. 'peer-reviewed (ACL 2026)' or 'preprint'."
+        },
+        "modality": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["text", "image", "video", "audio", "gui", "embodied", "sensor"]
+          }
+        },
+        "horizon": {
+          "type": "string",
+          "enum": ["single-turn", "multi-turn", "multi-session", "lifelong"]
+        },
+        "domain": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "general", "health", "education", "finance", "code", "commerce",
+              "legal", "social", "productivity", "entertainment", "travel",
+              "smart-home", "science", "customer-service", "cybersecurity"
+            ]
+          }
+        },
         "user_signal": { "type": "string", "minLength": 1 },
         "scale": { "type": "string", "minLength": 1 },
         "metrics": { "type": "string", "minLength": 1 },
+        "contribution": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One sentence: what the paper does or covers."
+        },
+        "approach": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "retrieval", "memory-architecture", "fine-tuning", "peft", "rlhf",
+              "dpo", "reward-modeling", "prompting", "in-context-learning",
+              "steering", "decoding-time", "user-embedding", "planning",
+              "data-synthesis", "user-simulation", "routing", "multi-agent",
+              "continual-learning", "reinforcement-learning", "knowledge-graph"
+            ]
+          }
+        },
+        "evaluated_on": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Benchmarks the paper evaluates on. Items matching a catalog name case-insensitively must match it exactly."
+        },
         "caveat": { "type": "string", "minLength": 1 },
         "url": { "type": "string", "format": "uri", "pattern": "^https://" },
         "arxiv_id": {
           "type": "string",
           "pattern": "^[0-9]{4}\\.[0-9]{4,5}$",
-          "description": "Optional stable arXiv identifier retained when the primary URL points to archival proceedings."
+          "description": "Stable arXiv identifier; must equal the id in url when url is an arXiv page."
         },
         "tags": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9-]*$" }
+          "items": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "description": "Lower-level concepts. Facet-duplicate tags (multimodal, longitudinal, lifelong, multi-session, cross-session, single-turn, multi-turn) are rejected by the validator."
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": { "kind": { "enum": ["benchmark", "dataset", "protocol", "hybrid", "substrate"] } }
+          },
+          "then": { "required": ["user_signal", "scale", "metrics"] }
+        },
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": { "kind": { "const": "method" } }
+          },
+          "then": { "required": ["contribution", "approach"] }
+        },
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": { "kind": { "enum": ["survey", "position"] } }
+          },
+          "then": { "required": ["contribution"] }
+        },
+        {
+          "if": {
+            "required": ["kind"],
+            "properties": { "kind": { "const": "analysis" } }
+          },
+          "then": { "required": ["contribution"] }
+        }
+      ]
     }
   }
 }
