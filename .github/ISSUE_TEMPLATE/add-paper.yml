@@ -1,0 +1,176 @@
+name: Add a paper
+description: Propose a personalized AI benchmark, dataset, method, survey, position paper, or analysis for the catalog
+title: "[Paper]: "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping maintain the catalog. Please use the primary paper or official project page and explain why user-specific information is central to the work. The kind you choose determines which evidence matters; see CONTRIBUTING.md for the taxonomy, facets, and kind-specific fields.
+
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: Short handle used in the catalog
+      placeholder: PrefEval
+    validations:
+      required: true
+
+  - type: input
+    id: title
+    attributes:
+      label: Paper title
+      description: Full title as it appears on the primary source
+      placeholder: "Do LLMs Recognize Your Preferences? Evaluating Personalized Preference Following in LLMs"
+    validations:
+      required: false
+
+  - type: input
+    id: primary-url
+    attributes:
+      label: Primary source
+      description: Proceedings page, OpenReview forum, official project page, or arXiv (in that order of preference)
+      placeholder: https://...
+    validations:
+      required: true
+
+  - type: input
+    id: year-status
+    attributes:
+      label: Year and publication status
+      placeholder: 2026 — peer-reviewed (venue), preprint, under review, or withdrawn
+    validations:
+      required: true
+
+  - type: input
+    id: arxiv-id
+    attributes:
+      label: arXiv ID
+      description: Optional numeric identifier, retained even when the primary source is archival proceedings
+      placeholder: "2607.01234"
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      description: Choose by the paper's main contribution
+      options:
+        - benchmark
+        - dataset
+        - protocol
+        - hybrid
+        - substrate
+        - method
+        - survey
+        - position
+        - analysis
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Primary category
+      options:
+        - preference-elicitation-and-alignment
+        - user-modeling-and-simulation
+        - long-term-memory-and-lifelong-personalization
+        - personalized-generation-and-dialogue
+        - personalized-tool-use-and-planning
+        - personalized-web-gui-and-embodied-agents
+        - proactive-and-long-horizon-agents
+        - multimodal-personalization
+        - recommendation-search-and-decision-support
+        - safety-privacy-and-appropriateness
+    validations:
+      required: true
+
+  - type: dropdown
+    id: relationship
+    attributes:
+      label: Relationship to personalization
+      options:
+        - direct
+        - component
+        - foundation
+        - adjacent
+    validations:
+      required: true
+
+  - type: dropdown
+    id: horizon
+    attributes:
+      label: Horizon
+      description: Span of user evidence the paper assumes
+      options:
+        - single-turn
+        - multi-turn
+        - multi-session
+        - lifelong
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: modality
+    attributes:
+      label: Modality
+      description: Select every modality of the user evidence or system input/output. Select at least one.
+      options:
+        - label: text
+        - label: image
+        - label: video
+        - label: audio
+        - label: gui
+        - label: embodied
+        - label: sensor
+
+  - type: input
+    id: domain
+    attributes:
+      label: Domain(s)
+      description: "general unless built for a vertical; otherwise one or more of: health, education, finance, code, commerce, legal, social, productivity, entertainment, travel, smart-home, science, customer-service, cybersecurity"
+      placeholder: general
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "Evidence (benchmarks: user signal / scale / metrics; methods: contribution / approach / evaluated on; surveys: scope)"
+      description: Fill in the lines that apply to the kind you selected. Use names exactly as they appear in the catalog for benchmarks a method is evaluated on.
+      placeholder: |
+        Benchmarks and datasets:
+          User signal:
+          Scale:
+          Metrics:
+        Methods:
+          Contribution:
+          Approach:
+          Evaluated on:
+        Surveys, position papers, and analyses:
+          Scope / contribution:
+    validations:
+      required: true
+
+  - type: textarea
+    id: caveat
+    attributes:
+      label: Caveat
+      description: One concrete limitation, such as synthetic-persona dependence, an unvalidated LLM judge, or evaluation only on the authors' own benchmark. For a foundation or adjacent paper, also explain the dependency it addresses.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Submission checks
+      options:
+        - label: I searched the catalog and open issues for duplicates (name, title, arXiv ID, and URL).
+          required: true
+        - label: I used a primary source and did not infer unavailable numbers.
+          required: true
+        - label: I chose the kind honestly by the paper's main contribution, and distinguished genuine personalization from a generically named personal assistant.
+          required: true
+        - label: I set the modality, horizon, and domain facets from the paper itself.
+          required: true

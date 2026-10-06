@@ -31,5 +31,5 @@ jobs:
       - name: Validate catalog
         run: python scripts/validate_catalog.py
 
-      - name: Check README catalog synchronization
+      - name: Check README synchronization
         run: python scripts/render_readme.py --check

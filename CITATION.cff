@@ -1,11 +1,11 @@
 cff-version: 1.2.0
-message: "If this catalog helps your research, please cite the repository and the original benchmark papers."
-title: "Awesome Personalized AI Benchmarks"
+message: "If this catalog helps your research, please cite the repository and the original papers it lists."
+title: "Awesome Personalized AI: Benchmarks, Methods, and Surveys"
 type: dataset
 authors:
   - family-names: "LikeACloud7"
 repository-code: "https://github.com/LikeACloud7/awesome-personalized-ai-benchmarks"
 url: "https://github.com/LikeACloud7/awesome-personalized-ai-benchmarks"
 license: MIT
-version: 1.0.0
-date-released: 2026-07-17
+version: 2.0.0
+date-released: 2026-10-06
