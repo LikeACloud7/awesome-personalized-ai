@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">
+  <title>Fixture feed covering each paper kind</title>
+  <opensearch:totalResults>7</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <opensearch:itemsPerPage>7</opensearch:itemsPerPage>
+  <entry>
+    <id>https://arxiv.org/abs/2607.20001v1</id>
+    <updated>2026-07-14T12:00:00Z</updated>
+    <published>2026-07-14T12:00:00Z</published>
+    <title>PersonaX-Bench: Benchmarking Personalized LLM Agents over Long-Term Interactions</title>
+    <summary>We introduce PersonaX-Bench, a benchmark for testing whether large language model agents follow user preferences across many sessions.</summary>
+    <author><name>Ada Researcher</name></author>
+    <category term="cs.CL" />
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2607.20002v1</id>
+    <updated>2026-07-13T12:00:00Z</updated>
+    <published>2026-07-13T12:00:00Z</published>
+    <title>PrefCorpus: A Dataset of Personal Preferences for LLM Assistants</title>
+    <summary>We release a dataset of ten thousand user preference annotations collected from real users of LLM assistants, enabling research on personalized responses.</summary>
+    <author><name>Lin Scholar</name></author>
+    <category term="cs.CL" />
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2607.20003v1</id>
+    <updated>2026-07-12T12:00:00Z</updated>
+    <published>2026-07-12T12:00:00Z</published>
+    <title>A Survey of Personalized Large Language Models</title>
+    <summary>This survey organizes research on personalization of large language models into input, model and objective levels.</summary>
+    <author><name>Grace Reviewer</name></author>
+    <category term="cs.CL" />
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2607.20004v1</id>
+    <updated>2026-07-11T12:00:00Z</updated>
+    <published>2026-07-11T12:00:00Z</published>
+    <title>Position: Personal Agents Should Forget by Default</title>
+    <summary>We argue that personal agents built on large language models should treat user memory as ephemeral unless users opt in to personalization.</summary>
+    <author><name>Alan Thinker</name></author>
+    <category term="cs.CY" />
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2607.20005v1</id>
+    <updated>2026-07-10T12:00:00Z</updated>
+    <published>2026-07-10T12:00:00Z</published>
+    <title>Evaluating the Hidden Costs of Personalization in LLMs</title>
+    <summary>We study how personalization changes the factual accuracy of LLMs. We measure accuracy drops across user profiles and find that sycophantic agreement grows with profile detail.</summary>
+    <author><name>Barbara Analyst</name></author>
+    <category term="cs.CL" />
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2607.20006v1</id>
+    <updated>2026-07-09T12:00:00Z</updated>
+    <published>2026-07-09T12:00:00Z</published>
+    <title>PEFT-U: One Adapter Per User for Personalized LLM Agents</title>
+    <summary>We propose a framework that trains a lightweight adapter for each user so that personalized LLM agents can follow individual preferences.</summary>
+    <author><name>Donald Builder</name></author>
+    <category term="cs.CL" />
+  </entry>
+  <entry>
+    <id>https://arxiv.org/abs/2607.20007v1</id>
+    <updated>2026-07-08T12:00:00Z</updated>
+    <published>2026-07-08T12:00:00Z</published>
+    <title>Subject-driven Text-to-Image Personalization with Diffusion</title>
+    <summary>We present a personalized text-to-image diffusion method for subject-driven generation guided by a vision-language encoder.</summary>
+    <author><name>Edsger Painter</name></author>
+    <category term="cs.CV" />
+  </entry>
+</feed>

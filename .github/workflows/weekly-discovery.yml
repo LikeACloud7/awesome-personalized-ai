@@ -1,4 +1,4 @@
-name: Discover benchmark candidates
+name: Discover paper candidates
 
 on:
   schedule:
@@ -16,12 +16,12 @@ on:
         default: ""
         type: string
       max_results:
-        description: Maximum number of arXiv records to inspect across all pages
+        description: Maximum number of arXiv records to inspect across all pages (a 14-day window is typically a few hundred; truncation is reported in the report banner but does not fail the run)
         required: true
-        default: "100"
+        default: "2000"
         type: string
       page_size:
-        description: Number of arXiv records requested per API page
+        description: Number of arXiv records requested per API page (3 s pause between pages; transient arXiv errors are retried)
         required: true
         default: "100"
         type: string
@@ -31,17 +31,17 @@ permissions:
   issues: write
 
 concurrency:
-  group: benchmark-discovery
+  group: paper-discovery
   cancel-in-progress: false
 
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       LOOKBACK_DAYS: ${{ github.event.inputs.lookback_days || '14' }}
       START_DATE: ${{ github.event.inputs.start_date || '' }}
-      MAX_RESULTS: ${{ github.event.inputs.max_results || '100' }}
+      MAX_RESULTS: ${{ github.event.inputs.max_results || '2000' }}
       PAGE_SIZE: ${{ github.event.inputs.page_size || '100' }}
     steps:
       - name: Check out repository
@@ -76,7 +76,7 @@ jobs:
         if: ${{ always() && hashFiles('.discovery-report.md') != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: benchmark-discovery-report
+          name: paper-discovery-report
           path: .discovery-report.md
           include-hidden-files: true
           retention-days: 30
@@ -87,7 +87,7 @@ jobs:
           script: |
             const fs = require('fs');
             const marker = '<!-- personalized-ai-benchmark-discovery-tracker -->';
-            const title = '[Tracker] Benchmark discovery candidates';
+            const title = '[Tracker] Paper discovery candidates';
             const report = fs.readFileSync('.discovery-report.md', 'utf8');
             const owner = context.repo.owner;
             const repo = context.repo.repo;
@@ -138,9 +138,10 @@ jobs:
 
             const trackerIntro = [
               marker,
-              'This issue is the human-review queue for papers found by scheduled and manually triggered historical arXiv scans.',
+              'This issue is the human-review queue for personalized-AI papers found by scheduled and manually triggered historical arXiv scans.',
               '',
-              '- Discovery does **not** modify `data/benchmarks.json` or open an automatic merge.',
+              '- Each report groups candidates by guessed kind: benchmarks & datasets, methods, and surveys/position/analysis papers. Kind, category and lens guesses are keyword heuristics.',
+              '- Discovery does **not** modify `data/catalog.json` or open an automatic merge.',
               '- Check scope, publication status, benchmark availability, and the primary source.',
               '- Add accepted candidates through a normal pull request and close rejected checkboxes with a brief reason.'
             ].join('\n');
