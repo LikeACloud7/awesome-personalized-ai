@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "last_updated": "2026-10-06",
+  "last_updated": "2027-01-01",
   "papers": [
     {
       "name": "LaMP",
@@ -6230,6 +6230,38 @@
         "personal-agents",
         "temporal-intervention",
         "agent-state"
+      ]
+    },
+    {
+      "name": "MixUA",
+      "title": "Who Remembers What? Multi-Granularity Memory Extraction for Multi-User, Multi-Agent Interaction",
+      "year": 2026,
+      "kind": "method",
+      "category": "long-term-memory-and-lifelong-personalization",
+      "relationship": "component",
+      "status": "preprint",
+      "contribution": "Distills independent user-agent trajectories into lessons and assigns each one to a user-agent pair, user, agent, or global scope according to whom it benefits and what it may disclose.",
+      "approach": [
+        "memory-architecture"
+      ],
+      "evaluated_on": [
+        "CrossLearnBench"
+      ],
+      "caveat": "Evaluated on the authors' own CrossLearnBench; no code or dataset has been released yet.",
+      "url": "https://arxiv.org/abs/2611.10439",
+      "arxiv_id": "2611.10439",
+      "modality": [
+        "text"
+      ],
+      "horizon": "multi-session",
+      "domain": [
+        "general"
+      ],
+      "tags": [
+        "agent-memory",
+        "multi-user",
+        "memory-scoping",
+        "privacy"
       ]
     }
   ]
