@@ -45,7 +45,7 @@ the full personalization lifecycle kept front and center.
 > assistant” branding alone do not qualify.
 
 <!-- STATS:START -->
-> **Snapshot: 2026-10-06.** This living census tracks **220 papers**: **135 evaluation resources** (91 direct · 20 component · 10 foundation · 14 adjacent), **53 methods**, **26 surveys & position papers**, and **6 analyses**. Counts refer to catalog entries, not unique datasets.
+> **Snapshot: 2027-01-01.** This living census tracks **221 papers**: **135 evaluation resources** (91 direct · 20 component · 10 foundation · 14 adjacent), **54 methods**, **26 surveys & position papers**, and **6 analyses**. Counts refer to catalog entries, not unique datasets.
 <!-- STATS:END -->
 
 ## 🧭 How to read the map
@@ -108,7 +108,7 @@ flowchart TB
 
     P --> C1["Preference Discovery &amp; Personalized Alignment<br/>32 papers"]
     P --> C2["User Modeling, Profiles &amp; Simulation<br/>12 papers"]
-    P --> C3["Long-Term Memory &amp; Lifelong Personalization<br/>40 papers"]
+    P --> C3["Long-Term Memory &amp; Lifelong Personalization<br/>41 papers"]
     P --> C4["Personalized Generation &amp; Dialogue<br/>29 papers"]
     P --> C5["Personalized Tool Use &amp; Planning<br/>19 papers"]
     P --> C6["Web, GUI &amp; Embodied Agents<br/>21 papers"]
@@ -192,7 +192,7 @@ general; **Foundations & controls** = foundation or adjacent relationship;
 
 <!-- LENSES:START -->
 <details>
-<summary><b>⏳ Long-term personalization</b> · 95 papers</summary>
+<summary><b>⏳ Long-term personalization</b> · 96 papers</summary>
 
 | Paper | Kind | Category | Year | Relationship |
 |---|---|---|---:|---|
@@ -228,6 +228,7 @@ general; **Foundations & controls** = foundation or adjacent relationship;
 | [Mem2ActBench](#p-mem2actbench) | benchmark | [🛠️ Personalized Tool Use & Planning](#personalized-tool-use-and-planning) | 2026 | 🔵 Component |
 | [MemPrivacy-Bench](#p-memprivacy-bench) | benchmark | [🛡️ Safety, Privacy & Appropriate Personalization](#safety-privacy-and-appropriateness) | 2026 | 🟢 Direct |
 | [MemRerank](#p-memrerank) | method | [🔎 Recommendation, Search & Decision Support](#recommendation-search-and-decision-support) | 2026 | 🔵 Component |
+| [MixUA](#p-mixua) | method | [🧠 Long-Term Memory & Lifelong Personalization](#long-term-memory-and-lifelong-personalization) | 2026 | 🔵 Component |
 | [MobilePA-Bench](#p-mobilepa-bench) | benchmark | [🛠️ Personalized Tool Use & Planning](#personalized-tool-use-and-planning) | 2026 | 🔵 Component |
 | [ObGynLongBench](#p-obgynlongbench) | benchmark | [🔎 Recommendation, Search & Decision Support](#recommendation-search-and-decision-support) | 2026 | 🔵 Component |
 | [OP-Bench](#p-op-bench) | benchmark | [🛡️ Safety, Privacy & Appropriate Personalization](#safety-privacy-and-appropriateness) | 2026 | 🟢 Direct |
@@ -492,10 +493,10 @@ general; **Foundations & controls** = foundation or adjacent relationship;
 </details>
 
 <details>
-<summary><b>🧰 Method approaches</b> · 53 papers</summary>
+<summary><b>🧰 Method approaches</b> · 54 papers</summary>
 
 - **retrieval** — [A-MEM](#p-a-mem), [IFRAgent](#p-ifragent), [LD-Agent](#p-ld-agent), [Mem0](#p-mem0), [MemoryOS](#p-memoryos), [RAP-MLLM](#p-rap-mllm), [RMM](#p-rmm), [Zep](#p-zep), [HYDRA](#p-hydra), [MemoryBank](#p-memorybank), [OPPU](#p-oppu), [PRELUDE/CIPHER](#p-prelude-cipher), [RecMind](#p-recmind), [ROPG](#p-ropg), [Generative Agents](#p-generative-agents), [MemGPT](#p-memgpt), [Summary-Augmented Personalization](#p-summary-augmented-personalization), [Think-in-Memory](#p-think-in-memory)
-- **memory-architecture** — [Me-Agent](#p-me-agent), [MemRerank](#p-memrerank), [A-MEM](#p-a-mem), [LD-Agent](#p-ld-agent), [Mem0](#p-mem0), [Memory-R1](#p-memory-r1), [MemoryOS](#p-memoryos), [PersonaAgent](#p-personaagent), [RMM](#p-rmm), [Zep](#p-zep), [MemoryBank](#p-memorybank), [Generative Agents](#p-generative-agents), [InteRecAgent](#p-interecagent), [MemGPT](#p-memgpt), [Think-in-Memory](#p-think-in-memory)
+- **memory-architecture** — [Me-Agent](#p-me-agent), [MemRerank](#p-memrerank), [MixUA](#p-mixua), [A-MEM](#p-a-mem), [LD-Agent](#p-ld-agent), [Mem0](#p-mem0), [Memory-R1](#p-memory-r1), [MemoryOS](#p-memoryos), [PersonaAgent](#p-personaagent), [RMM](#p-rmm), [Zep](#p-zep), [MemoryBank](#p-memorybank), [Generative Agents](#p-generative-agents), [InteRecAgent](#p-interecagent), [MemGPT](#p-memgpt), [Think-in-Memory](#p-think-in-memory)
 - **fine-tuning** — [IFRAgent](#p-ifragent), [LD-Agent](#p-ld-agent), [Proactive Agent](#p-proactive-agent), [PVIT](#p-pvit), [RAP-MLLM](#p-rap-mllm), [REST-PG](#p-rest-pg), [USP](#p-usp), [CEP](#p-cep), [Janus](#p-janus), [Modular Pluralism](#p-modular-pluralism), [MyVLM](#p-myvlm), [User-LLM](#p-user-llm), [TALLRec](#p-tallrec)
 - **prompting** — [Me-Agent](#p-me-agent), [Fermi](#p-fermi), [GATE](#p-gate), [PersonaAgent](#p-personaagent), [AirGapAgent](#p-airgapagent), [CI Assistants](#p-ci-assistants), [GPG](#p-gpg), [Janus](#p-janus), [LLMRank](#p-llmrank), [Personalized Prompt Rewriting](#p-personalized-prompt-rewriting), [PRELUDE/CIPHER](#p-prelude-cipher), [Summary-Augmented Personalization](#p-summary-augmented-personalization)
 - **reinforcement-learning** — [G-STEER](#p-g-steer), [MemRerank](#p-memrerank), [Memory-R1](#p-memory-r1), [PPP](#p-ppp), [REST-PG](#p-rest-pg), [RMM](#p-rmm), [USP](#p-usp), [Personalized Prompt Rewriting](#p-personalized-prompt-rewriting), [ROPG](#p-ropg)
@@ -532,7 +533,7 @@ Tags provide cross-cutting search across surfaces and capabilities.
 |---|---:|---:|---:|---:|
 | [🎯 Preference Discovery & Personalized Alignment](#preference-elicitation-and-alignment) | 18 | 10 | 4 | 32 |
 | [👤 User Modeling, Profiles & Simulation](#user-modeling-and-simulation) | 5 | 3 | 4 | 12 |
-| [🧠 Long-Term Memory & Lifelong Personalization](#long-term-memory-and-lifelong-personalization) | 25 | 11 | 4 | 40 |
+| [🧠 Long-Term Memory & Lifelong Personalization](#long-term-memory-and-lifelong-personalization) | 25 | 12 | 4 | 41 |
 | [💬 Personalized Generation & Dialogue](#personalized-generation-and-dialogue) | 13 | 10 | 6 | 29 |
 | [🛠️ Personalized Tool Use & Planning](#personalized-tool-use-and-planning) | 17 | 2 | 0 | 19 |
 | [🖥️ Web, GUI & Embodied Agents](#personalized-web-gui-and-embodied-agents) | 17 | 3 | 1 | 21 |
@@ -540,7 +541,7 @@ Tags provide cross-cutting search across surfaces and capabilities.
 | [🖼️ Multimodal Personalization](#multimodal-personalization) | 5 | 4 | 1 | 10 |
 | [🔎 Recommendation, Search & Decision Support](#recommendation-search-and-decision-support) | 8 | 6 | 4 | 18 |
 | [🛡️ Safety, Privacy & Appropriate Personalization](#safety-privacy-and-appropriateness) | 18 | 2 | 6 | 26 |
-| **Total** | **135** | **53** | **32** | **220** |
+| **Total** | **135** | **54** | **32** | **221** |
 
 <sub>The Benchmarks & datasets column counts all evaluation resources, including foundations and controls.</sub>
 
@@ -631,7 +632,7 @@ Profile inference, user embeddings, demographic and psychological traits, and LL
 | <a id="p-two-tales-of-persona-survey-tseng-2024"></a>[**Two Tales of Persona Survey (Tseng 2024)**](https://aclanthology.org/2024.findings-emnlp.969/)<br><i>Two Tales of Persona in LLMs: A Survey of Role-Playing and Personalization</i><br><sub>multi-turn · text</sub><br><sub>persona · role-playing · personality</sub> | **2024**<br><sub>✅ peer-reviewed (Findings of EMNLP 2024)</sub> | **survey**<br><sub>🟢 Direct</sub> | Surveys persona research in two lines, LLM role-playing (persona assigned to the model) and LLM personalization (model adapts to user personas), with personality-evaluation methods.<br><sub>⚠ Half of the scope is model role-play rather than user personalization, so user-side coverage is comparatively thin.</sub> |
 
 <a id="long-term-memory-and-lifelong-personalization"></a>
-### 🧠 Long-Term Memory & Lifelong Personalization <sub>(40)</sub>
+### 🧠 Long-Term Memory & Lifelong Personalization <sub>(41)</sub>
 
 Memory writing, retrieval, updating, and forgetting; cross-session consistency, preference drift, and lifelong adaptation.
 
@@ -659,6 +660,7 @@ Memory writing, retrieval, updating, and forgetting; cross-session consistency, 
 
 | Paper | Release | Approach | Evaluated on | Contribution & caveat |
 |---|---|---|---|---|
+| <a id="p-mixua"></a>[**MixUA**](https://arxiv.org/abs/2611.10439)<br><i>Who Remembers What? Multi-Granularity Memory Extraction for Multi-User, Multi-Agent Interaction</i><br><sub>multi-session · text</sub><br><sub>agent-memory · multi-user · memory-scoping · privacy</sub> | **2026**<br><sub>🧪 preprint</sub> | memory-architecture | CrossLearnBench | Distills independent user-agent trajectories into lessons and assigns each one to a user-agent pair, user, agent, or global scope according to whom it benefits and what it may disclose.<br><sub>⚠ Evaluated on the authors' own CrossLearnBench; no code or dataset has been released yet.</sub> |
 | <a id="p-a-mem"></a>[**A-MEM**](https://arxiv.org/abs/2502.12110)<br><i>A-MEM: Agentic Memory for LLM Agents</i><br><sub>multi-session · text</sub><br><sub>agent-memory · memory-evolution · zettelkasten</sub> | **2025**<br><sub>✅ peer-reviewed (NeurIPS 2025)</sub> | memory-architecture · retrieval | [LoCoMo](#p-locomo) | Builds a Zettelkasten-style agentic memory where each new note gets structured attributes and links, and can trigger updates to existing memories.<br><sub>⚠ Memory evolution is LLM-driven and adds write-time cost; gains are reported on QA over long conversations rather than personalization quality.</sub> |
 | <a id="p-ld-agent"></a>[**LD-Agent**](https://arxiv.org/abs/2406.05925)<br><i>Hello Again! LLM-powered Personalized Agent for Long-term Dialogue</i><br><sub>multi-session · text</sub><br><sub>long-term-dialogue · persona-extraction · event-memory</sub> | **2025**<br><sub>✅ peer-reviewed (NAACL 2025)</sub> | memory-architecture · retrieval · fine-tuning | — | Proposes a model-agnostic long-term dialogue agent with separately tunable modules for event memory, persona extraction, and response generation.<br><sub>⚠ Evaluated on crowd-sourced multi-session chit-chat corpora whose personas are scripted.</sub> |
 | <a id="p-mem0"></a>[**Mem0**](https://arxiv.org/abs/2504.19413)<br><i>Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory</i><br><sub>multi-session · text</sub><br><sub>long-term-memory · memory-consolidation · graph-memory</sub> | **2025**<br><sub>🧪 preprint</sub> | memory-architecture · retrieval · knowledge-graph | [LoCoMo](#p-locomo) | Presents a production memory layer that extracts, consolidates, and retrieves salient facts from ongoing conversations, with a graph-based variant for relational memory.<br><sub>⚠ Industry paper whose comparisons are run by the system's authors on a single benchmark.</sub> |
